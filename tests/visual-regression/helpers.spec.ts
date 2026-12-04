@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { PRODUCTION_BASE_URL, buildPageUrl } from './config';
 import {
+  blockVercelToolbar,
   setColorScheme,
-  skipVercelToolbar,
-  VERCEL_SKIP_TOOLBAR_HEADER,
   waitForPageReady,
 } from './helpers';
 
@@ -49,31 +48,32 @@ test.describe('Visual helper', () => {
     expect(fontStatus).toBe('loaded');
   });
 
-  test('skipVercelToolbar should add the header only to the preview origin', async ({
+  test('blockVercelToolbar should stop only Vercel Toolbar requests', async ({
     page,
   }) => {
-    const previewOrigin = 'https://preview.example.test';
-    const otherOrigin = 'https://other.example.test';
-    const receivedHeaders = new Map<string, string | undefined>();
+    const pageOrigin = 'https://preview.example.test';
+    const reachedUrls: string[] = [];
 
-    // 後から登録したハンドラが先に動くため、ヘッダーを受け取る側を先に登録する
+    // 後から登録したハンドラが先に動くため、リクエストを受け取る側を先に登録する
     await page.route('**/*', route => {
-      const { origin } = new URL(route.request().url());
-      receivedHeaders.set(
-        origin,
-        route.request().headers()[VERCEL_SKIP_TOOLBAR_HEADER],
-      );
+      reachedUrls.push(route.request().url());
       return route.fulfill({ status: 200, contentType: 'text/html', body: '' });
     });
-    await skipVercelToolbar(page, `${previewOrigin}/`);
+    await blockVercelToolbar(page);
 
-    await page.goto(`${previewOrigin}/404`);
-    await page.evaluate(async url => {
-      await fetch(url, { mode: 'no-cors' });
-    }, `${otherOrigin}/collect`);
+    await page.goto(`${pageOrigin}/404`);
+    const toolbarFetched = await page.evaluate(async () => {
+      try {
+        await fetch('https://vercel.live/_next-live/feedback/feedback.js', {
+          mode: 'no-cors',
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    });
 
-    expect(receivedHeaders.get(previewOrigin)).toBe('1');
-    expect(receivedHeaders.has(otherOrigin)).toBe(true);
-    expect(receivedHeaders.get(otherOrigin)).toBeUndefined();
+    expect(toolbarFetched).toBe(false);
+    expect(reachedUrls).toEqual([`${pageOrigin}/404`]);
   });
 });
