@@ -188,6 +188,52 @@ jobs:
               });
             }
 
+      - name: Mark visual regression comment as passed
+        if: always() && steps.test-result.outputs.status == 'success'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          REPORT_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/
+        with:
+          script: |
+            // 以前の実行で付いた失敗コメントだけを書き換える。コメントがなければ何もしない。
+            const identifier = '<!-- visual-regression-report -->';
+            const reportUrl = process.env.REPORT_URL || '';
+            const { owner, repo } = context.repo;
+            const issueNumber = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: issueNumber,
+              per_page: 100,
+            });
+            const existingComment = comments.find(comment =>
+              typeof comment.body === 'string' && comment.body.includes(identifier)
+            );
+
+            if (!existingComment) {
+              core.info('No visual regression comment to update.');
+              return;
+            }
+
+            const headSha = (context.payload.pull_request?.head?.sha || context.sha).slice(0, 7);
+            const body = [
+              identifier,
+              '## ✅ Visual Regression Test Passed',
+              '',
+              `最新のコミット（${headSha}）では差分はありませんでした。以前の失敗は解消しています。`,
+              '',
+              `**Detailed Report:** [View HTML Report](${reportUrl})`,
+              '',
+            ].join('\n');
+
+            await github.rest.issues.updateComment({
+              owner,
+              repo,
+              comment_id: existingComment.id,
+              body,
+            });
+
       - name: Upload visual diff artifacts
         if: always() && steps.test-result.outputs.status == 'failure'
         uses: actions/upload-artifact@v4
