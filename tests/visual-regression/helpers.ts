@@ -30,6 +30,18 @@ export async function waitForPageReady(page: Page): Promise<void> {
   });
 }
 
+export const VERCEL_TOOLBAR_URL_PATTERN = 'https://vercel.live/**';
+
+/**
+ * Vercel のプレビューにだけ出る Vercel Toolbar のボタンが差分にならないよう、
+ * ツールバーのスクリプト（vercel.live）を読み込ませない。
+ * Vercel 公式の x-vercel-skip-toolbar ヘッダーも試したが、付けても vercel.live の
+ * スクリプトが読み込まれてボタンが出たため（#129 の最初の VRT）、読み込み自体を止める。
+ */
+export async function blockVercelToolbar(page: Page): Promise<void> {
+  await page.route(VERCEL_TOOLBAR_URL_PATTERN, route => route.abort());
+}
+
 export async function takeScreenshot(
   page: Page,
   input: TakeScreenshotInput,
