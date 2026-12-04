@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import path from 'path';
 import { compareScreenshots } from './compare';
 import { buildPageUrl, getPreviewBaseUrl, PRODUCTION_BASE_URL } from './config';
-import { ColorScheme, takeScreenshot } from './helpers';
+import { blockVercelToolbar, ColorScheme, takeScreenshot } from './helpers';
 
 type VisualRegressionCase = {
   id:
@@ -204,6 +204,7 @@ test.describe('Visual regression', () => {
       );
       const threshold = visualCase.maxDiffRatio ?? DEFAULT_MAX_DIFF_RATIO;
 
+      await blockVercelToolbar(page);
       await takeScreenshot(page, {
         url: productionUrl,
         colorScheme: visualCase.colorScheme,
