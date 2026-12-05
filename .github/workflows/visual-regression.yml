@@ -236,7 +236,7 @@ jobs:
 
       - name: Upload visual diff artifacts
         if: always() && steps.test-result.outputs.status == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-regression-artifacts
           path: |
