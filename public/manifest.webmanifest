@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "水無瀬のプログラミング日記",
+  "short_name": "tminasen.dev",
+  "description": "tminasen（水無瀬）によるプログラミング・Web開発・AI活用の技術ブログ",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/favico-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
