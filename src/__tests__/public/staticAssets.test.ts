@@ -44,3 +44,36 @@ describe('public/favicon.ico', () => {
     expect(size).toBeLessThan(20480);
   });
 });
+
+describe('public/manifest.webmanifest', () => {
+  const manifest = JSON.parse(
+    fs.readFileSync(publicFile('manifest.webmanifest'), 'utf-8'),
+  ) as {
+    start_url: string;
+    display: string;
+    icons: Array<{ src: string; sizes: string; type: string }>;
+  };
+
+  it('トップページから standalone で起動する', () => {
+    // Given / When / Then
+    expect(manifest.start_url).toBe('/');
+    expect(manifest.display).toBe('standalone');
+  });
+
+  it('インストールに必要な 192px と 512px のアイコンを含む', () => {
+    // Given / When
+    const sizes = manifest.icons.map(icon => icon.sizes);
+    // Then
+    expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
+  });
+
+  it.each(manifest.icons)('$src の実サイズが sizes と一致する', icon => {
+    // Given
+    const filePath = publicFile(icon.src.replace(/^\//, ''));
+    // When
+    const { width, height, type } = sizeOf(filePath);
+    // Then
+    expect(`${width}x${height}`).toBe(icon.sizes);
+    expect(`image/${type}`).toBe(icon.type);
+  });
+});
