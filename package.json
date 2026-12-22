@@ -34,7 +34,7 @@
     "react": "19.2.5",
     "react-dom": "19.2.5",
     "react-helmet": "^6.1.0",
-    "rehype": "^12.0.1",
+    "rehype": "^13.0.2",
     "rehype-pretty-code": "^0.14.5",
     "rehype-stringify": "^9.0.4",
     "remark": "^14.0.3",
