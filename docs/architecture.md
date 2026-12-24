@@ -105,5 +105,4 @@ C4Container
 
 ## 備考
 
-- ルートの `Cargo.toml` はワークスペースメンバーとして `scripts/article-scripts` を指定しているが、当該ディレクトリに Rust ソースは存在せず TypeScript(`article-creator.mts`)のみである。Rust版スクリプトからの移行の名残と思われるため、本図には含めていない
 - README の Netlify バッジは旧構成の名残であり、現在のホスティングは Vercel である
