@@ -1,3 +1,0 @@
-[workspace]
-members = ["scripts/article-scripts"]
-resolver = "2"
