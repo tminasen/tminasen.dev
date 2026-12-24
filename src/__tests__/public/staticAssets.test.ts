@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import sizeOf from 'image-size';
+import { readImageSize } from '../../libraries/image';
 import { describe, expect, it } from 'vitest';
 
 const publicFile = (relativePath: string) =>
@@ -11,7 +11,7 @@ describe('public/images/XSocialIcon.webp', () => {
     // Given
     const filePath = publicFile('images/XSocialIcon.webp');
     // When
-    const { width, height, type } = sizeOf(filePath);
+    const { width, height, type } = readImageSize(filePath);
     // Then
     expect({ width, height, type }).toEqual({
       width: 56,
@@ -71,7 +71,7 @@ describe('public/manifest.webmanifest', () => {
     // Given
     const filePath = publicFile(icon.src.replace(/^\//, ''));
     // When
-    const { width, height, type } = sizeOf(filePath);
+    const { width, height, type } = readImageSize(filePath);
     // Then
     expect(`${width}x${height}`).toBe(icon.sizes);
     expect(`image/${type}`).toBe(icon.type);
