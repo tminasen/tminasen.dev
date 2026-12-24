@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import sizeOf from 'image-size';
+import { readImageSize } from '../../libraries/image';
 import { describe, expect, it } from 'vitest';
 import { getArticleMetaData } from '../../libraries/articles';
 
@@ -45,7 +45,7 @@ describe('public 配下のサムネイル縮小版', () => {
       // Given
       const filePath = path.join(publicDirectory, variantPath);
       // When
-      const actualWidth = sizeOf(filePath).width;
+      const actualWidth = readImageSize(filePath).width;
       // Then
       expect(actualWidth).toBe(width);
     },

@@ -1,9 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
-import sizeOf from 'image-size';
 import { describe, it, expect } from 'vitest';
-import { getImageSize, getThumbnailSrcSet } from './image';
+import { getImageSize, getThumbnailSrcSet, readImageSize } from './image';
 
 const REAL_LARGE =
   '/images/article/040a4af3-391e-4470-912e-4deca2cdcb2c/thumbnail.png';
@@ -61,7 +60,7 @@ describe('image', () => {
       '全記事のサムネイルで整数化による縦横比のずれが 0.5px 以内になる: %s',
       imagePath => {
         // Given
-        const { width: W, height: H } = sizeOf(
+        const { width: W, height: H } = readImageSize(
           path.join(process.cwd(), 'public/', imagePath),
         );
         // When
